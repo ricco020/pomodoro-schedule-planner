@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pomodoro Schedule Planner: how many pomodoros fit in your study time (free)</title>
+<meta name="description" content="Free Pomodoro planner: enter your start time and how long you have, or how many pomodoros you need. Get the full schedule with short and long breaks, the finish time and your real focus minutes.">
+<link rel="canonical" href="https://ricco020.github.io/pomodoro-schedule-planner/">
+<style>
+:root{--ink:#251512;--paper:#fdf3ec;--acc:#d2402b;--leaf:#3d7a3a;--line:#f0d6c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:820px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fffaf6;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;margin-bottom:10px}
+label{font:600 12px monospace;text-transform:uppercase}
+input,select{font:600 17px monospace;padding:6px;border:2px solid var(--ink);background:#fff;display:block;width:120px}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+tr.f td:first-child{color:var(--acc);font-weight:700}
+tr.l td{background:#e7f2e2}
+.big{font:800 32px Georgia,serif;color:var(--acc)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff0ea}
+.app a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · RUNS IN YOUR BROWSER · NOTHING IS SENT</p>
+<h1>How many <em>pomodoros</em> fit before my deadline?</h1>
+<p>Three hours of study is not seven pomodoros of 25 minutes: the breaks eat into it, and the long break every fourth session eats more. Set your rhythm and your time, and get the schedule with clock times.</p>
+<section class="card">
+<div class="row">
+<label>Start at<input id="start" type="time" value="14:00"></label>
+<label>Plan by<select id="mode"><option value="time">Time available</option><option value="count">Number of pomodoros</option></select></label>
+<label id="lt">Hours available<input id="avail" type="number" step="0.25" value="3"></label>
+<label id="lc" style="display:none">Pomodoros<input id="count" type="number" value="8"></label>
+</div>
+<div class="row">
+<label>Focus (min)<input id="fo" type="number" value="25"></label>
+<label>Short break<input id="sb" type="number" value="5"></label>
+<label>Long break<input id="lb" type="number" value="15"></label>
+<label>Long break every<input id="cy" type="number" value="4"></label>
+</div>
+<p><span class="big" id="n">0</span> pomodoros, <strong id="focus"></strong> of real focus, finished at <strong id="end"></strong>.</p>
+<table id="sch"><thead><tr><th>#</th><th>From</th><th>To</th><th>What</th></tr></thead><tbody></tbody></table>
+</section>
+<h2>The rule behind it</h2>
+<p>Each focus session is followed by a short break, except every N-th session (4 by default), which is followed by a long break. The last session needs no break after it, so the planner counts a session as fitting if it ends before your deadline. With 25/5/15 and a long break every 4, one full cycle is 4 x 25 + 3 x 5 + 15 = 130 minutes for 100 minutes of focus.</p>
+<h2>Which rhythm?</h2>
+<p>25/5 is the classic. Many students preparing exams use 50/10 for reading and writing, which halves the number of interruptions. Keep the long break: it is what stops the afternoon from collapsing after the third hour.</p>
+<div class="app">
+<strong>Want the timer, not just the plan?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.pomodoro&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dpomodoro-planner">Pomodoro Timer 2027: Focus</a> runs the same rhythm (focus, short break, long break every N sessions, all adjustable), with a task list, stats by day, week and subject, a daily goal and streak, and a tomato garden that grows as you focus. Offline, with ads and an optional paid upgrade.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.round(m%60)).padStart(2,"0")};
+function render(){
+ const byCount=$("mode").value==="count";$("lt").style.display=byCount?"none":"";$("lc").style.display=byCount?"":"none";
+ const [h,mi]=$("start").value.split(":").map(Number),t0=h*60+mi;
+ const fo=Math.max(1,+$("fo").value),sb=+$("sb").value,lb=+$("lb").value,cy=Math.max(1,+$("cy").value);
+ const limit=byCount?Infinity:t0+(+$("avail").value)*60,want=byCount?Math.min(60,+$("count").value):60;
+ const tb=$("sch").querySelector("tbody");tb.innerHTML="";
+ let t=t0,n=0,rows=[];
+ while(n<want&&t+fo<=limit){
+  n++;rows.push(["f",n,t,t+fo,"Focus"]);t+=fo;
+  const br=(n%cy===0)?lb:sb,kind=(n%cy===0)?"l":"s";
+  if(n<want&&t+br+fo<=limit){rows.push([kind,"",t,t+br,kind==="l"?"Long break":"Short break"]);t+=br}else break;
+ }
+ rows.forEach(r=>{const tr=document.createElement("tr");tr.className=r[0];tr.innerHTML=`<td>${r[1]}</td><td>${hm(r[2])}</td><td>${hm(r[3])}</td><td>${r[4]}</td>`;tb.appendChild(tr)});
+ $("n").textContent=n;const fm=n*fo;$("focus").textContent=Math.floor(fm/60)+" h "+String(fm%60).padStart(2,"0");$("end").textContent=hm(t);
+}
+document.addEventListener("input",render);document.addEventListener("change",render);render();
+</script>
+</body>
+</html>
