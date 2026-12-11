@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Study Plan Calculator: pomodoros per day until your exam date (free)</title>
+<meta name="description" content="Free exam study planner: enter your exam date and the hours of revision you need, get the pomodoros to do per day, with rest days, the days left and the real focus time. Runs in your browser.">
+<link rel="canonical" href="https://ricco020.github.io/pomodoro-schedule-planner/exam-study-plan/">
+<style>
+:root{--ink:#251512;--paper:#fdf3ec;--acc:#d2402b;--leaf:#3d7a3a;--line:#f0d6c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:820px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fffaf6;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;margin-bottom:10px}
+label{font:600 12px monospace;text-transform:uppercase}
+input,select{font:600 17px monospace;padding:6px;border:2px solid var(--ink);background:#fff;display:block;width:120px}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+tr.f td:first-child{color:var(--acc);font-weight:700}
+tr.l td{background:#e7f2e2}
+.big{font:800 32px Georgia,serif;color:var(--acc)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff0ea}
+.app a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · RUNS IN YOUR BROWSER · NOTHING IS SENT</p>
+<h1>How many <em>pomodoros a day</em> until my exam?</h1>
+<p>Enter the exam date and the hours of revision you still need. The calculator counts the calendar days left (today included, the exam day excluded), removes your rest days and tells you how many pomodoros to do each day.</p>
+<section class="card">
+<div class="row">
+<label>Exam date<input id="d" type="date" style="width:170px"></label>
+<label>Hours of revision needed<input id="hrs" type="number" step="0.5" value="40"></label>
+<label>Rest days per week<input id="rest" type="number" min="0" max="3" value="1"></label>
+</div>
+<div class="row">
+<label>Focus (min)<input id="fo" type="number" value="25"></label>
+</div>
+<p><strong id="left"></strong></p>
+<p><span class="big" id="pd">0</span> pomodoros per study day (<strong id="mins"></strong> of focus). Total: <strong id="tot"></strong> pomodoros over <strong id="sd"></strong> study days.</p>
+<p id="warn" style="color:#d2402b;font-weight:700"></p>
+</section>
+<h2>How the count works</h2>
+<p>Days left = calendar days between today and the exam date, so an exam tomorrow is 1 day left and an exam today is 0. Rest days are taken as a share of those days (rest days per week / 7, rounded down so you never plan more study days than you have). Pomodoros needed = revision hours x 60 / focus minutes, rounded up, then spread evenly over the study days and rounded up again so the plan is never short.</p>
+<h2>Is it realistic?</h2>
+<p>Eight 25-minute pomodoros is about 3 hours 20 of real focus. Beyond roughly 10 a day the plan stops being realistic for most people: move the exam date, cut the topic list or add study days. This page shows a warning when you cross that line.</p>
+<p>Need the clock times for one day? Use the <a href="https://ricco020.github.io/pomodoro-schedule-planner/">Pomodoro Schedule Planner</a>.</p>
+<div class="app">
+<strong>Want the timer, not just the plan?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.pomodoro&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dexam-study-plan">Pomodoro Timer 2027: Focus</a> has an exam and deadline countdown (days left), a task list, a daily goal and streak, stats by subject and a tomato garden that grows as you focus. Offline, with ads and an optional paid upgrade.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const d0=new Date();d0.setDate(d0.getDate()+21);
+$("d").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
+function render(){
+ const now=new Date(),a=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const [y,m,dd]=$("d").value.split("-").map(Number);
+ if(!y){return}
+ const days=Math.round((new Date(y,m-1,dd)-a)/864e5);
+ const rest=Math.min(3,Math.max(0,+$("rest").value)),fo=Math.max(1,+$("fo").value),hrs=Math.max(0,+$("hrs").value);
+ $("left").textContent=days>0?days+" day"+(days>1?"s":"")+" left before the exam.":(days===0?"The exam is today.":"This date is in the past.");
+ if(days<=0){$("pd").textContent="0";$("mins").textContent="0 min";$("tot").textContent="0";$("sd").textContent="0";$("warn").textContent="";return}
+ const sd=Math.max(1,days-Math.floor(days*rest/7)),tot=Math.ceil(hrs*60/fo),pd=Math.ceil(tot/sd);
+ $("pd").textContent=pd;const fm=pd*fo;$("mins").textContent=Math.floor(fm/60)+" h "+String(fm%60).padStart(2,"0");
+ $("tot").textContent=tot;$("sd").textContent=sd;
+ $("warn").textContent=pd>10?"More than 10 pomodoros a day is hard to sustain: move the date, cut topics or add study days.":"";
+}
+document.addEventListener("input",render);document.addEventListener("change",render);render();
+</script>
+</body>
+</html>
