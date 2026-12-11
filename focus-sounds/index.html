@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Sounds Mixer: brown noise, rain, fireplace and 8 more, mix two, with a pomodoro timer (free)</title>
+<meta name="description" content="Free focus sound mixer: 11 seamless loops (brown, white and pink noise, rain, ocean, fireplace, stream, wind, summer night, fan, ticking clock). Play one or mix two with their own volume, add a 25/5 pomodoro timer with a bell. No sign-up.">
+<link rel="canonical" href="https://ricco020.github.io/pomodoro-schedule-planner/focus-sounds/">
+<style>
+:root{--ink:#251512;--paper:#fdf3ec;--acc:#d2402b;--leaf:#3d7a3a;--line:#f0d6c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fffaf6;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.snd{text-align:left;font:15px Georgia,serif;border:2px solid var(--ink);background:#fff;padding:10px;cursor:pointer;color:var(--ink)}
+.snd b{display:block;font:700 16px monospace}
+.snd small{display:block;min-height:3.2em;line-height:1.35}
+.snd input{width:100%;visibility:hidden}
+.snd.on{background:var(--acc);color:#fff}
+.snd.on input{visibility:visible}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+select,.b{font:600 16px monospace;padding:6px 10px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.b.p{background:var(--acc);color:#fff}
+.clock{font:800 clamp(44px,12vw,72px)/1 monospace}
+#ph{font:600 14px monospace;text-transform:uppercase}
+#msg{font:600 14px monospace;color:var(--acc)}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff0ea}
+.app a,.back a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · NO SIGN-UP · 11 SEAMLESS LOOPS</p>
+<h1>Focus <em>sounds</em> mixer</h1>
+<p>Tap a sound to play it, tap a second one to mix them, each with its own volume. A third tap replaces the oldest of the two. Add the timer for 25 minutes of focus and 5 of break, with a soft bell at each change.</p>
+<section class="card">
+<div class="grid" id="g"><button class="snd" data-id="rain"><b>Rain</b><small>steady rain with separate drops on top</small><input type="range" min="0" max="100" value="70" aria-label="Rain volume"></button><button class="snd" data-id="brown"><b>Brown noise</b><small>deep, low rumble (1/f&#178; noise, cut above 2.5 kHz)</small><input type="range" min="0" max="100" value="70" aria-label="Brown noise volume"></button><button class="snd" data-id="white"><b>White noise</b><small>flat hiss across the whole range, the most masking</small><input type="range" min="0" max="100" value="70" aria-label="White noise volume"></button><button class="snd" data-id="tick"><b>Ticking clock</b><small>a clock ticking once per second</small><input type="range" min="0" max="100" value="70" aria-label="Ticking clock volume"></button><button class="snd" data-id="ocean"><b>Ocean</b><small>waves on an 8 second cycle, with foam</small><input type="range" min="0" max="100" value="70" aria-label="Ocean volume"></button><button class="snd" data-id="fire"><b>Fireplace</b><small>low roar, crackles and embers</small><input type="range" min="0" max="100" value="70" aria-label="Fireplace volume"></button><button class="snd" data-id="stream"><b>Stream</b><small>five bands of running water that move on their own</small><input type="range" min="0" max="100" value="70" aria-label="Stream volume"></button><button class="snd" data-id="wind"><b>Wind</b><small>three gust bands breathing at different speeds</small><input type="range" min="0" max="100" value="70" aria-label="Wind volume"></button><button class="snd" data-id="night"><b>Summer night</b><small>three crickets at their own pitch over a soft bed</small><input type="range" min="0" max="100" value="70" aria-label="Summer night volume"></button><button class="snd" data-id="fan"><b>Fan</b><small>a 58 Hz hum and its harmonics, with air</small><input type="range" min="0" max="100" value="70" aria-label="Fan volume"></button><button class="snd" data-id="pink"><b>Pink noise</b><small>1/f noise, softer than white, brighter than brown</small><input type="range" min="0" max="100" value="70" aria-label="Pink noise volume"></button></div>
+<p id="msg"></p>
+<div class="row"><button class="b" id="stop">Stop all sounds</button></div>
+</section>
+<section class="card">
+<div class="row"><span class="clock" id="clk">25:00</span><span id="ph">focus</span></div>
+<div class="row" style="margin-top:10px">
+<label>Rhythm <select id="rh"><option value="25,5">25 / 5</option><option value="50,10">50 / 10</option><option value="15,3">15 / 3</option></select></label>
+<button class="b p" id="go">Start</button><button class="b" id="rs">Reset</button>
+<label><input type="checkbox" id="mute" checked> Pause sounds during breaks</label>
+</div>
+<p id="cnt" style="font:14px monospace">0 focus blocks done</p>
+</section>
+<h2>Which sound for what</h2>
+<table>
+<tr><th>Sound</th><th>Good for</th></tr>
+<tr><td>Brown noise</td><td>Covering low, steady noise (traffic, neighbours, an open office hum) without hiss. The most popular for long study blocks.</td></tr>
+<tr><td>White noise</td><td>Covering speech and sharp sounds: it fills every frequency, so it masks the most, but it is also the harshest.</td></tr>
+<tr><td>Pink noise</td><td>A middle ground when white feels sharp and brown feels muffled.</td></tr>
+<tr><td>Rain, stream, ocean</td><td>Natural texture with slow movement, easier to ignore than pure noise for some people.</td></tr>
+<tr><td>Fireplace, summer night</td><td>Quieter evening sessions, reading.</td></tr>
+<tr><td>Ticking clock</td><td>A pace to keep, with time pressure. Mix it with rain or brown noise so it is not alone.</td></tr>
+</table>
+<p>Two mixes that work: <strong>rain + brown noise</strong> (the drops sit on a low bed that hides voices) and <strong>fireplace + summer night</strong>. Keep the second sound around half the volume of the first.</p>
+<h2>How these sounds are made</h2>
+<p>None is a recording. Each one is computed from random noise with filters and slow envelopes (for example brown noise is noise whose power falls as 1/f&#178;, cut above 2.5 kHz), as a 24 second loop whose end is faded into its start, so the repeat cannot be heard. They are the exact files of the Pomodoro Timer 2027: Focus app for Android.</p>
+<p class="back">More free tools: <a href="../">pomodoro schedule planner</a>, <a href="../exam-study-plan/">exam study plan</a>, <a href="../focus-year-in-review/">focus year in review</a>.</p>
+<div class="app"><strong>Want them on your phone, during each session?</strong> These 11 loops are the sounds of the Pomodoro Timer 2027: Focus app for Android, where they play during your focus sessions while the app is open. Rain, Brown noise, White noise and ticking clock are free, with ads. The 7 others and mixing two together come with Pro. A short video also unlocks every sound until the end of one session. <a href="https://play.google.com/store/apps/details?id=com.play3rs.pomodoro&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dfocus-sounds">Get Pomodoro Timer 2027: Focus on Google Play</a>.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const EXT=new Audio().canPlayType('audio/ogg; codecs="vorbis"')?"ogg":"mp3";
+let ctx=null;const buf={},live={};let order=[];
+function ac(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+async function load(id){if(buf[id])return buf[id];const r=await fetch("s/"+id+"."+EXT);const a=await r.arrayBuffer();buf[id]=await new Promise((ok,ko)=>ac().decodeAudioData(a,ok,ko));return buf[id]}
+function vol(id){return document.querySelector('.snd[data-id="'+id+'"] input').value/100}
+async function start(id){
+ const c=ac();$("msg").textContent="Loading...";
+ let b;try{b=await load(id)}catch(e){$("msg").textContent="This browser could not decode the sound.";return}
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;
+ if(EXT==="mp3"){s.loopStart=0.06;s.loopEnd=b.duration-0.06}
+ g.gain.value=0;s.connect(g).connect(c.destination);s.start(0,EXT==="mp3"?0.06:0);
+ g.gain.setTargetAtTime(vol(id)*(breakMuted?0:1),c.currentTime,0.3);
+ live[id]={s,g};$("msg").textContent="";
+}
+function stop(id){const l=live[id];if(!l)return;l.g.gain.setTargetAtTime(0,ctx.currentTime,0.2);setTimeout(()=>{try{l.s.stop()}catch(e){}},900);delete live[id];order=order.filter(x=>x!==id);document.querySelector('.snd[data-id="'+id+'"]').classList.remove("on")}
+document.querySelectorAll(".snd").forEach(el=>{
+ const id=el.dataset.id;
+ el.addEventListener("click",e=>{if(e.target.tagName==="INPUT")return;
+  if(live[id]){stop(id);return}
+  if(order.length>=2)stop(order[0]);
+  order.push(id);el.classList.add("on");start(id)});
+ el.querySelector("input").addEventListener("input",()=>{if(live[id])live[id].g.gain.setTargetAtTime(vol(id)*(breakMuted?0:1),ctx.currentTime,0.05)});
+});
+$("stop").onclick=()=>Object.keys(live).forEach(stop);
+let breakMuted=false;
+function setMute(m){breakMuted=m;for(const id in live)live[id].g.gain.setTargetAtTime(m?0:vol(id),ctx.currentTime,0.5)}
+async function bell(){try{const r=await fetch("s/bell0."+EXT);const b=await ac().decodeAudioData(await r.arrayBuffer());const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start()}catch(e){}}
+let tmr=null,end=0,phase="focus",done=0,left=25*60;
+function rh(){return $("rh").value.split(",").map(Number)}
+function show(){const m=Math.floor(left/60),s=left%60;$("clk").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("ph").textContent=phase;document.title=$("clk").textContent+" "+phase+" | Focus Sounds"}
+function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));show();
+ if(left===0){bell();if(phase==="focus"){done++;$("cnt").textContent=done+" focus block"+(done>1?"s":"")+" done";phase="break";left=rh()[1]*60;if($("mute").checked)setMute(true)}else{phase="focus";left=rh()[0]*60;setMute(false)}end=Date.now()+left*1000}}
+$("go").onclick=()=>{ac();if(tmr){clearInterval(tmr);tmr=null;$("go").textContent="Start";return}end=Date.now()+left*1000;tmr=setInterval(tick,250);$("go").textContent="Pause"};
+$("rs").onclick=()=>{clearInterval(tmr);tmr=null;$("go").textContent="Start";phase="focus";left=rh()[0]*60;setMute(false);show()};
+$("rh").onchange=()=>{if(!tmr){phase="focus";left=rh()[0]*60;show()}};
+show();
+</script>
+</body>
+</html>
