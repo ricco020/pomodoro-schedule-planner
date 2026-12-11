@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Year in Review: your pomodoro and study hours of the year from a CSV (free)</title>
+<meta name="description" content="Free year-in-review for focus sessions: paste a pomodoro or time-tracking CSV, get total focus hours, sessions, best day, minutes per month and your most focused hours of the day. Runs in your browser, nothing is sent.">
+<link rel="canonical" href="https://ricco020.github.io/pomodoro-schedule-planner/focus-year-in-review/">
+<style>
+:root{--ink:#251512;--paper:#fdf3ec;--acc:#d2402b;--leaf:#3d7a3a;--line:#f0d6c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:820px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--acc);font-style:normal}
+.card{background:#fffaf6;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;margin-bottom:10px}
+label{font:600 12px monospace;text-transform:uppercase}
+textarea{width:100%;min-height:150px;font:14px monospace;border:2px solid var(--ink);padding:8px;background:#fff}
+select,button{font:600 16px monospace;padding:6px 10px;border:2px solid var(--ink);background:#fff;cursor:pointer}
+button.p{background:var(--acc);color:#fff}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left}
+.big{font:800 32px Georgia,serif;color:var(--acc)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:2px solid var(--ink)}
+.bars div{flex:1;background:var(--acc);min-height:1px}
+.bars div.top{background:var(--leaf)}
+.lab{display:flex;gap:3px;font:11px monospace}
+.lab span{flex:1;text-align:center}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff0ea}
+.app a{color:var(--acc);font-weight:700}
+#err{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><main class="wrap">
+<p style="font:600 13px monospace;letter-spacing:.08em">FREE TOOL · RUNS IN YOUR BROWSER · NOTHING IS SENT</p>
+<h1>Your <em>focus year</em> in review</h1>
+<p>Paste the CSV of your focus sessions (a pomodoro app export or a time-tracker export). The page adds up the year: total focus hours, number of sessions, your best day, minutes per month and the hours of the day when you actually focus.</p>
+<section class="card">
+<label for="csv">CSV with a header row</label>
+<textarea id="csv" spellcheck="false"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="p" id="go">Build my year</button>
+<button id="ex">Load an example</button>
+<label>Year<select id="yr"></select></label>
+</div>
+<p id="err"></p>
+<div id="out" hidden>
+<p><span class="big" id="hrs">0</span> hours of focus in <strong id="y1"></strong>, over <strong id="ns"></strong> sessions on <strong id="nd"></strong> different days. Average session: <strong id="avg"></strong>.</p>
+<table>
+<tr><td>Best day</td><td id="bd"></td></tr>
+<tr><td>Best month</td><td id="bm"></td></tr>
+<tr><td>Most focused 3 hours of the day</td><td id="bh"></td></tr>
+</table>
+<h3>Minutes per month</h3>
+<div class="bars" id="bmo"></div><div class="lab" id="lmo"></div>
+<h3>Minutes by hour of the day</h3>
+<div class="bars" id="bho"></div><div class="lab" id="lho"></div>
+</div>
+</section>
+<h2>Which CSV works?</h2>
+<p>Any file with one row per session and a header row. The page looks for these columns, in any order and any case:</p>
+<ul>
+<li><strong>date</strong> or <strong>start date</strong>: the day, as YYYY-MM-DD (DD/MM/YYYY and MM/DD/YYYY are not guessed, they are refused so the year is never wrong).</li>
+<li><strong>start</strong> or <strong>start time</strong>: the clock time, HH:MM or HH:MM:SS. Optional: without it, the hour chart stays empty.</li>
+<li><strong>minutes</strong>, or <strong>duration</strong> as HH:MM:SS or H:MM.</li>
+</ul>
+<p>That covers the history export of the Pomodoro Timer 2027 app (date, start, minutes, subject, task) and the detailed report of common time trackers (Start date, Start time, Duration). Extra columns are ignored.</p>
+<h2>How the numbers are counted</h2>
+<p>A session belongs to the day and the hour it started, like in the app: a 25-minute session started at 23:50 counts for 23:00 on that day. The best day is the day with the most sessions, the best month the month with the most minutes. The most focused 3 hours is the window of three consecutive clock hours with the most minutes started inside it (it does not wrap past midnight).</p>
+<p>Need a plan rather than a review? Try the <a href="https://ricco020.github.io/pomodoro-schedule-planner/">Pomodoro Schedule Planner</a> or the <a href="https://ricco020.github.io/pomodoro-schedule-planner/exam-study-plan/">exam study plan calculator</a>.</p>
+<div class="app">
+<strong>Want this review without exporting anything?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.pomodoro&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dfocus-year-in-review">Pomodoro Timer 2027: Focus</a> records every session on your phone. The timer, tasks, daily goal, streak and weekly stats are free with ads. The yearly view (minutes per month, minutes by hour, best day) is part of the optional Pro upgrade, and the CSV export comes with Pro or as a single paid export.
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','||c==';'||c=='\t'){r.push(f);f=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);f="";if(r.some(x=>x.trim()!==""))rows.push(r);r=[]}else f+=c}r.push(f);if(r.some(x=>x.trim()!==""))rows.push(r);return rows}
+function col(h,names){for(const n of names){const i=h.indexOf(n);if(i>=0)return i}return -1}
+function dur(s){s=s.trim();if(/^\d+(\.\d+)?$/.test(s))return parseFloat(s)*60;const m=s.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);if(!m)return NaN;return (+m[1])*3600+(+m[2])*60+(m[3]?+m[3]:0)}
+function load(t){
+ const rows=parseCSV(t);if(rows.length<2)throw "Paste a CSV with a header row and at least one session.";
+ const h=rows[0].map(x=>x.trim().toLowerCase());
+ const cd=col(h,["date","start date","day"]),cs=col(h,["start","start time","time"]),cm=col(h,["minutes","mins"]),cu=col(h,["duration"]);
+ if(cd<0)throw "No date column found (date or start date).";
+ if(cm<0&&cu<0)throw "No minutes or duration column found.";
+ const out=[];let bad=0;
+ for(const r of rows.slice(1)){
+  const d=(r[cd]||"").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  let min;if(cm>=0)min=parseFloat((r[cm]||"").replace(",","."));else{const s=dur(r[cu]||"");min=s/60}
+  if(!d||!(min>0)){bad++;continue}
+  let hr=-1;if(cs>=0){const tm=(r[cs]||"").trim().match(/^(\d{1,2}):\d{2}/);if(tm&&+tm[1]<24)hr=+tm[1]}
+  out.push({y:+d[1],m:+d[2],k:d[0],h:hr,min:min});
+ }
+ return {s:out,bad:bad};
+}
+function fmtH(m){const h=Math.floor(m/60),r=Math.round(m-h*60);return h?h+" h "+String(r).padStart(2,"0"):r+" min"}
+function review(s,y){
+ const a=s.filter(x=>x.y===y),mo=Array(12).fill(0),ho=Array(24).fill(0),day={};let tot=0,hasH=false;
+ for(const x of a){tot+=x.min;mo[x.m-1]+=x.min;if(x.h>=0){ho[x.h]+=x.min;hasH=true}day[x.k]=(day[x.k]||0)+1}
+ let bd=null;for(const k of Object.keys(day).sort())if(!bd||day[k]>day[bd])bd=k;
+ let bm=0;for(let i=1;i<12;i++)if(mo[i]>mo[bm])bm=i;
+ let bh=-1,bv=-1;if(hasH)for(let i=0;i<=21;i++){const v=ho[i]+ho[i+1]+ho[i+2];if(v>bv||(v===bv&&ho[i]>0&&ho[bh]===0)){bv=v;bh=i}}
+ return {n:a.length,tot:tot,days:Object.keys(day).length,bd:bd,bdn:bd?day[bd]:0,bm:bm,mo:mo,ho:ho,bh:bh,bv:bv};
+}
+function bars(id,lid,v,labels,top){const mx=Math.max(1,...v);$(id).innerHTML=v.map((x,i)=>'<div class="'+(top(i)?"top":"")+'" style="height:'+(100*x/mx)+'%" title="'+labels[i]+": "+Math.round(x)+' min"></div>').join("");$(lid).innerHTML=labels.map((l,i)=>"<span>"+(lid=="lho"?(i%6==0?i:""):l)+"</span>").join("")}
+let data=null;
+function render(){
+ const y=+$("yr").value,r=review(data.s,y);
+ $("out").hidden=false;$("y1").textContent=y;$("hrs").textContent=(r.tot/60).toFixed(1);$("ns").textContent=r.n;$("nd").textContent=r.days;
+ $("avg").textContent=r.n?Math.round(r.tot/r.n)+" min":"none";
+ $("bd").textContent=r.bd?r.bd+", "+r.bdn+" sessions":"none";
+ $("bm").textContent=r.tot?MO[r.bm]+", "+fmtH(r.mo[r.bm]):"none";
+ $("bh").textContent=r.bh<0?"no start time in this file":String(r.bh).padStart(2,"0")+":00 to "+String(r.bh+3).padStart(2,"0")+":00, "+fmtH(r.bv)+" ("+Math.round(100*r.bv/r.tot)+" % of the year)";
+ bars("bmo","lmo",r.mo,MO.map(m=>m[0]),i=>i===r.bm&&r.tot>0);
+ bars("bho","lho",r.ho,[...Array(24).keys()].map(String),i=>r.bh>=0&&i>=r.bh&&i<r.bh+3);
+}
+function go(){
+ $("err").textContent="";
+ try{data=load($("csv").value)}catch(e){$("err").textContent=e;$("out").hidden=true;return}
+ if(!data.s.length){$("err").textContent="No valid session row (check the date format, YYYY-MM-DD).";$("out").hidden=true;return}
+ const ys=[...new Set(data.s.map(x=>x.y))].sort((a,b)=>b-a);
+ $("yr").innerHTML=ys.map(y=>"<option>"+y+"</option>").join("");
+ if(data.bad)$("err").textContent=data.bad+" row(s) skipped (date not YYYY-MM-DD or no duration).";
+ render();
+}
+function example(){
+ const L=["date,start,minutes,subject,task"];let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let m=0;m<12;m++)for(let d=1;d<=28;d+=1){if(rnd()<0.45)continue;const n=1+Math.floor(rnd()*5);let h=[8,9,10,14,15,20][Math.floor(rnd()*6)];for(let i=0;i<n;i++){L.push("2026-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")+","+String(h).padStart(2,"0")+":"+(i%2?"30":"00")+",25,Study,");if(i%2)h++}}
+ $("csv").value=L.join("\n");go();
+}
+$("go").onclick=go;$("ex").onclick=example;$("yr").onchange=render;
+</script>
+</body>
+</html>
